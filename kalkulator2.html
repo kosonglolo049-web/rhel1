@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator with Currency Converter</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: url('https://img.freepik.com/vektor-gratis/latar-belakang-papan-tulis-matematika_23-2148152309.jpg') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      width: 380px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 28px;
+      color: #f1c40f;
+    }
+
+    .input-container {
+      margin-bottom: 20px;
+    }
+
+    input[type="number"], select {
+      padding: 12px;
+      font-size: 18px;
+      width: 100%;
+      margin: 10px 0;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      background-color: #fff;
+      color: #333;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .button {
+      padding: 20px;
+      font-size: 20px;
+      background-color: #f0f0f0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .button:hover {
+      background-color: #e1e1e1;
+    }
+
+    .button.operator {
+      background-color: #ff7f50;
+      color: white;
+    }
+
+    .button.operator:hover {
+      background-color: #ff6347;
+    }
+
+    .button.equal {
+      background-color: #4caf50;
+      color: white;
+      grid-column: span 2;
+      border-radius: 8px;
+    }
+
+    .button.equal:hover {
+      background-color: #45a049;
+    }
+
+    .button.clear {
+      background-color: #ff3b30;
+      color: white;
+      grid-column: span 2;
+      border-radius: 8px;
+    }
+
+    .button.clear:hover {
+      background-color: #e32f27;
+    }
+
+    .result, .conversion-result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .conversion-result {
+      font-size: 20px;
+      color: #f1c40f;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Calculator with Currency Converter</h2>
+
+    <!-- Calculator Input -->
+    <div class="input-container">
+      <input type="number" id="calcInput" placeholder="Enter amount" />
+    </div>
+
+    <!-- Calculator Buttons -->
+    <div class="buttons">
+      <button class="button" onclick="appendNumber(1)">1</button>
+      <button class="button" onclick="appendNumber(2)">2</button>
+      <button class="button" onclick="appendNumber(3)">3</button>
+      <button class="button operator" onclick="appendOperator('+')">+</button>
+
+      <button class="button" onclick="appendNumber(4)">4</button>
+      <button class="button" onclick="appendNumber(5)">5</button>
+      <button class="button" onclick="appendNumber(6)">6</button>
+      <button class="button operator" onclick="appendOperator('-')">-</button>
+
+      <button class="button" onclick="appendNumber(7)">7</button>
+      <button class="button" onclick="appendNumber(8)">8</button>
+      <button class="button" onclick="appendNumber(9)">9</button>
+      <button class="button operator" onclick="appendOperator('*')">*</button>
+
+      <button class="button" onclick="appendNumber(0)">0</button>
+      <button class="button clear" onclick="clearCalculator()">C</button>
+      <button class="button equal" onclick="calculate()">=</button>
+      <button class="button operator" onclick="appendOperator('/')">/</button>
+    </div>
+
+    <!-- Currency Conversion Section -->
+    <div class="input-container">
+      <select id="fromCurrency">
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+        <option value="IDR">IDR</option>
+        <option value="GBP">GBP</option>
+        <option value="INR">INR</option>
+      </select>
+      <select id="toCurrency">
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="IDR">IDR</option>
+        <option value="GBP">GBP</option>
+        <option value="INR">INR</option>
+      </select>
+      <button class="button" onclick="convertCurrency()">Convert</button>
+    </div>
+
+    <!-- Result Display -->
+    <div class="result" id="calcResult">
+      <span>Calculation Result: </span><span id="calcResultText"></span>
+    </div>
+
+    <div class="conversion-result" id="currencyResult">
+      <span>Conversion Result: </span><span id="conversionResultText"></span>
+    </div>
+  </div>
+
+  <script>
+    // Currency conversion rates (for demo purposes)
+    const rates = {
+      "USD": { "EUR": 0.85, "IDR": 14650, "GBP": 0.75, "INR": 74.50 },
+      "EUR": { "USD": 1.18, "IDR": 17200, "GBP": 0.88, "INR": 87.50 },
+      "IDR": { "USD": 0.000068, "EUR": 0.000058, "GBP": 0.000051, "INR": 0.0051 },
+      "GBP": { "USD": 1.34, "EUR": 1.14, "IDR": 19500, "INR": 101.50 },
+      "INR": { "USD": 0.013, "EUR": 0.011, "IDR": 196, "GBP": 0.0098 },
+    };
+
+    let currentExpression = "";
+
+    // Append number to the current expression
+    function appendNumber(number) {
+      currentExpression += number;
+      document.getElementById('calcInput').value = currentExpression;
+    }
+
+    // Append operator to the current expression
+    function appendOperator(operator) {
+      currentExpression += operator;
+      document.getElementById('calcInput').value = currentExpression;
+    }
+
+    // Clear the calculator
+    function clearCalculator() {
+      currentExpression = "";
+      document.getElementById('calcInput').value = "";
+      document.getElementById('calcResultText').textContent = "";
+    }
+
+    // Perform the calculation
+    function calculate() {
+      try {
+        currentExpression = eval(currentExpression).toString();
+        document.getElementById('calcResultText').textContent = currentExpression;
+      } catch (error) {
+        document.getElementById('calcResultText').textContent = "Error";
+      }
+    }
+
+    // Currency conversion logic
+    function convertCurrency() {
+      const amount = parseFloat(document.getElementById('calcInput').value);
+      const fromCurrency = document.getElementById('fromCurrency').value;
+      const toCurrency = document.getElementById('toCurrency').value;
+
+      if (!amount || isNaN(amount)) {
+        alert("Please enter a valid amount.");
+        return;
+      }
+
+      const rate = rates[fromCurrency][toCurrency];
+      const convertedAmount = amount * rate;
+
+      document.getElementById('conversionResultText').textContent = `${convertedAmount.toFixed(2)} ${toCurrency}`;
+    }
+  </script>
+
+</body>
+</html>
